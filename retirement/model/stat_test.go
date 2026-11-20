@@ -3,23 +3,8 @@ package model
 import (
 	"testing"
 
-	"github.com/nickwells/testhelper.mod/v2/testhelper"
+	"github.com/nickwells/testhelper.mod/v3/testhelper"
 )
-
-// differs compares the two slices and returns true if they differ
-func differs(a, b []float64) bool {
-	if len(a) != len(b) {
-		return true
-	}
-
-	for i, v := range a {
-		if v != b[i] {
-			return true
-		}
-	}
-
-	return false
-}
 
 func TestInsert(t *testing.T) {
 	testCases := []struct {
@@ -90,12 +75,9 @@ func TestInsert(t *testing.T) {
 	for _, tc := range testCases {
 		insert(tc.val, tc.valSlc, tc.discard)
 
-		if differs(tc.valSlc, tc.expResult) {
-			t.Log(tc.IDStr())
-			t.Log("\t: Expected:", tc.expResult)
-			t.Log("\t:      Got:", tc.valSlc)
-			t.Errorf("\t: insert failed\n")
-		}
+		testhelper.DiffSliceFloat(t,
+			tc.IDStr(), "insert val",
+			tc.valSlc, tc.expResult, 0.0)
 	}
 }
 
@@ -146,37 +128,11 @@ func TestMerge(t *testing.T) {
 
 	for _, tc := range testCases {
 		result := merge(tc.s1, tc.s2)
-		if differs(result, tc.expResult) {
-			t.Log(tc.IDStr())
-			t.Log("\t: Expected:", tc.expResult)
-			t.Log("\t:      Got:", result)
-			t.Errorf("\t: merge failed\n")
-		}
-	}
-}
 
-func statDiffers(s1, s2 Stat) bool {
-	if s1.count != s2.count {
-		return true
+		testhelper.DiffSliceFloat(t,
+			tc.IDStr(), "merge val",
+			result, tc.expResult, 0.0)
 	}
-
-	if s1.sum != s2.sum {
-		return true
-	}
-
-	if s1.sumSq != s2.sumSq {
-		return true
-	}
-
-	if differs(s1.mins, s2.mins) {
-		return true
-	}
-
-	if differs(s1.maxs, s2.maxs) {
-		return true
-	}
-
-	return false
 }
 
 func TestAddVal(t *testing.T) {
@@ -218,10 +174,9 @@ func TestAddVal(t *testing.T) {
 			s.addVal(v)
 		}
 
-		if statDiffers(*s, tc.expStat) {
-			t.Log(tc.IDStr())
-			t.Errorf("\t: addVal failed\n")
-		}
+		testhelper.DiffAnyVal(t,
+			tc.IDStr(), "added val",
+			*s, tc.expStat)
 	}
 }
 
@@ -230,9 +185,9 @@ func TestMergeVal(t *testing.T) {
 
 	testCases := []struct {
 		testhelper.ID
-		s1     Stat
-		s2     Stat
-		expVal Stat
+		s1      Stat
+		s2      Stat
+		expStat Stat
 	}{
 		{
 			ID: testhelper.MkID("..."),
@@ -250,7 +205,7 @@ func TestMergeVal(t *testing.T) {
 				mins:  []float64{5, 10},
 				maxs:  []float64{5, 10},
 			},
-			expVal: Stat{
+			expStat: Stat{
 				count: 4,
 				sum:   30,
 				sumSq: 250,
@@ -269,7 +224,7 @@ func TestMergeVal(t *testing.T) {
 				mins:  []float64{5, 10},
 				maxs:  []float64{5, 10},
 			},
-			expVal: Stat{
+			expStat: Stat{
 				count: 2,
 				sum:   15,
 				sumSq: 125,
@@ -282,9 +237,8 @@ func TestMergeVal(t *testing.T) {
 	for _, tc := range testCases {
 		tc.s1.mergeVal(&tc.s2)
 
-		if statDiffers(tc.s1, tc.expVal) {
-			t.Log(tc.IDStr())
-			t.Errorf("\t: mergeVal failed\n")
-		}
+		testhelper.DiffAnyVal(t,
+			tc.IDStr(), "merged val",
+			tc.s1, tc.expStat)
 	}
 }
