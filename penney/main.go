@@ -23,6 +23,14 @@ func main() {
 
 	allPossibleChoices := prog.makeAllPossibleChoices()
 
+	if prog.rank {
+		if err := prog.reportRankings(os.Stdout, allPossibleChoices); err != nil {
+			fmt.Println("error printing report: ", err)
+		}
+
+		return
+	}
+
 	if prog.tryAll {
 		cols := []*col.Col{}
 		for _, choice := range allPossibleChoices {
