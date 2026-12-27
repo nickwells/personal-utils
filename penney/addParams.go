@@ -50,6 +50,14 @@ func addParams(prog *Prog) param.PSetOptFunc {
 			},
 			"player 2 tries all the possible alternatives")
 
+		ps.Add("rank",
+			psetter.Bool{
+				Value: &prog.rank,
+			},
+			"rank all player 2 alternatives by observed win percentage"+
+				" for each player 1 choice. Leave ranks blank for pairs"+
+				" with no completed games. Takes precedence over -try-all")
+
 		ps.Add("show-win-count",
 			psetter.Bool{
 				Value: &prog.showWinCount,

@@ -12,6 +12,7 @@ type Prog struct {
 	copyCount          int // must be < coinCount
 	leadingPickupShift int // must be < coinCount
 	tryAll             bool
+	rank               bool
 	showWinCount       bool
 	showRunInfo        bool
 	showRoughly        bool
