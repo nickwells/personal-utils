@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/nickwells/col.mod/v6/col"
 	"github.com/nickwells/col.mod/v6/colfmt"
@@ -20,6 +21,10 @@ func main() {
 	prog := NewProg()
 	ps := makeParamSet(prog)
 	ps.Parse()
+
+	if prog.stable > 0 {
+		prog.deadline = time.Now().Add(prog.timeLimit)
+	}
 
 	allPossibleChoices := prog.makeAllPossibleChoices()
 
@@ -71,10 +76,22 @@ func main() {
 	} else {
 		p1 := newPlayer("P1", allPossibleChoices)
 		p2 := newPlayer("P2", prog.makeOtherChoices(p1.choices))
-		prog.play(p1, p2)
+		prog.trials = prog.play(p1, p2)
 
 		prog.reportResults(p1, p2)
 	}
+}
+
+// play stops the command before any report can print an unfinished sample.
+func (prog Prog) play(p1, p2 *player) int {
+	tosses, complete := prog.simulate(p1, p2)
+	if !complete {
+		fmt.Fprintf(os.Stderr, "probabilities did not stabilise within %s\n",
+			prog.timeLimit)
+		os.Exit(1)
+	}
+
+	return tosses
 }
 
 // reportResults reports the results for the two players
