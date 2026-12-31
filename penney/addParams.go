@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/nickwells/check.mod/v2/check"
 	"github.com/nickwells/param.mod/v7/param"
@@ -23,7 +24,29 @@ func addParams(prog *Prog) param.PSetOptFunc {
 					check.ValGE(minTrials),
 				},
 			},
-			"how many coin tosses should be performed")
+			"how many coin tosses to perform, or the interval between"+
+				" checks with -stable")
+
+		ps.Add("stable",
+			psetter.Float[float64]{
+				Value: &prog.stable,
+				Checks: []check.ValCk[float64]{
+					check.ValGT(0.0), check.ValLT(1.0),
+				},
+			},
+			"continue until all observed win probabilities change by"+
+				" less than this fraction for two consecutive intervals"+
+				" (e.g. 0.01 for one percentage point)")
+
+		ps.Add("time-limit",
+			psetter.Duration{
+				Value: &prog.timeLimit,
+				Checks: []check.ValCk[time.Duration]{
+					check.ValGT[time.Duration](0),
+				},
+			},
+			"maximum simulation time with -stable, shared by all"+
+				" rows of -try-all")
 
 		ps.Add("coins",
 			psetter.Int[int]{

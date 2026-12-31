@@ -32,6 +32,14 @@ go build -ldflags="$(goBuildLdflags)"
 
 [See here](penney/_penney.DOC.md)
 
+For example, `penney -stable 0.01 -trials 1000 -time-limit 10s` compares
+the cumulative win probabilities every 1000 tosses. Each distinct pair
+must have new completed games and a change below one percentage point
+for two consecutive intervals. A stable sample can still differ from the
+true probability. The time limit covers all rows of `-try-all` together. If it
+expires, the command exits with an error before printing the unfinished
+row. Without `-stable`, `-trials` remains a fixed number of tosses.
+
 ## rotnCalc
 
 [See here](rotnCalc/_rotnCalc.DOC.md)
